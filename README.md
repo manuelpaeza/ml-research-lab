@@ -11,7 +11,6 @@ A collection of computational experiments, algorithmic implementations, and repr
 ### 3. Diffusion Models and Reinforcement Learning
 
 
-
 ## Setup 
 
 From your `ml-research-lab` directory, create and activate the Conda environment:
