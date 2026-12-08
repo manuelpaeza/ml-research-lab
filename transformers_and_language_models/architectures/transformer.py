@@ -34,6 +34,9 @@ class MultiHeadAttention(nn.Module):
         self.Wv = nn.Linear(dim_embed, dim_embed, bias=False)
         self.Wo = nn.Linear(dim_embed, dim_embed, bias=False)
 
+        self.q_norm = nn.RMSNorm(self.dim_head)
+        self.k_norm = nn.RMSNorm(self.dim_head)
+
     def forward(self, H):
         B, T, _ = H.shape
 
@@ -41,6 +44,7 @@ class MultiHeadAttention(nn.Module):
         K = self.Wk(H).reshape(B, T, self.num_heads, self.dim_head).transpose(1, 2) 
         V = self.Wv(H).reshape(B, T, self.num_heads, self.dim_head).transpose(1, 2) 
 
+        Q, K = self.q_norm(Q), self.k_norm(K)
         S = Q @ K.transpose(-2, -1) / np.sqrt(self.dim_head)
         C = torch.triu(torch.ones(T, T, device=H.device, dtype=torch.bool), diagonal=1)
         S = S.masked_fill(C, float('-inf'))
@@ -86,3 +90,20 @@ class Transformer(nn.Module):
             H = layer(H)
         logits = self.lm_head(self.Norm(H))
         return logits 
+
+    @torch.no_grad()
+    def generate(self, tokens, max_new_tokens, temperature=1.0):
+        self.eval()
+
+        for _ in range(max_new_tokens):
+            X = tokens[:, -self.max_seq_len:]
+            logits = self.forward(X)[:, -1, :]
+
+            #compute + sample next token 
+            probs = torch.softmax(logits / temperature, dim=-1)
+            next_token = torch.multinomial(probs, 1) 
+
+            # updated sequence
+            tokens = torch.cat((tokens, next_token), dim=1)
+
+        return tokens 
