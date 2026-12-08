@@ -1,0 +1,40 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Datasets
+/data/
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+checkpoints/
+
+# Experimental outputs
+outputs/
+runs/
+logs/
+wandb/
+
+# Testing and development
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE configurations
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
